@@ -18,6 +18,8 @@ Open `index.html` in any modern browser. No installation required.
 
 ## Disclosure
 Built with HTML, CSS, and vanilla JavaScript.  
-AI assistance: Microsoft Copilot.  
+AI assistance: Microsoft Copilot for logic explanation.  
 No external libraries or frameworks used.
+Workflow is a manual check in form with searchable attendee list.
+Storage is done with Browser localStorage for persistence.
 
