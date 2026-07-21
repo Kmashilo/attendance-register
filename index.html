@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Attendance Register</title>
+  <style>
+    body.dark-mode {
+  background: #1e1e1e;
+  color: #f0f0f0;
+}
+
+body.dark-mode h1 {
+  color: #66ccff;
+}
+
+body.dark-mode table {
+  background: #2a2a2a;
+  color: #f0f0f0;
+}
+
+body.dark-mode th {
+  background-color: #333;
+  color: #66ccff;
+}
+
+body.dark-mode td {
+  border: 1px solid #555;
+}
+
+body.dark-mode .dashboard {
+  background: #333;
+  border: 1px solid #555;
+}
+
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      margin: 20px;
+      background: linear-gradient(to right, #f0f4ff, #e6f7ff);
+      color: #333;
+    }
+
+    h1 {
+      text-align: center;
+      color: #0066cc;
+      margin-bottom: 20px;
+    }
+
+    input {
+      padding: 8px;
+      margin: 5px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+
+    button {
+      padding: 8px 12px;
+      margin: 5px;
+      border: none;
+      border-radius: 4px;
+      background-color: #0066cc;
+      color: white;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background-color: #004d99;
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin-top: 20px;
+      background: white;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+
+    th {
+      background-color: #0066cc;
+      color: white;
+      padding: 10px;
+    }
+
+    td {
+      border: 1px solid #ddd;
+      padding: 10px;
+    }
+
+    tr:nth-child(even) {
+      background-color: #f9f9f9;
+    }
+
+    .dashboard {
+      margin-top: 20px;
+      font-weight: bold;
+      padding: 10px;
+      background: #e6f7ff;
+      border: 1px solid #99ccff;
+      border-radius: 4px;
+    }
+
+@media (max-width: 600px) {
+  body {
+    margin: 10px;
+    font-size: 14px;
+  }
+
+  h1 {
+    font-size: 20px;
+  }
+
+  input, button {
+    width: 100%;
+    margin: 5px 0;
+    display: block;
+  }
+
+  table {
+    font-size: 12px;
+  }
+
+  th, td {
+    padding: 6px;
+  }
+}
+  </style>
+</head>
+
+  </style>
+</head>
+<body>
+  <h1>Guild SA Buildathon Student Attendance Register</h1>
+
+  <!-- Add attendee form -->
+  <input type="text" id="name" placeholder="Student Name">
+  <input type="text" id="number" placeholder="Student Number">
+  <button onclick="addAttendee()">Add Attendee</button>
+  <button onclick="resetAll()">Reset ALL Records</button>
+  <button onclick="toggleTheme()">Toggle Theme</button>
+  <!-- Search -->
+  <input type="text" id="search" placeholder="Search..." onkeyup="searchAttendees()">
+
+  <!-- Attendee list -->
+  <table id="attendeeTable">
+    <tr>
+      <th>Name</th>
+      <th>Number</th>
+      <th>Status</th>
+      <th>Actions</th>
+    </tr>
+    <button onclick="exportCSV()">Export to CSV</button>
+  </table>
+
+  <!-- Dashboard -->
+  <div class="dashboard" id="dashboard"></div>
+  <th>Check-in Time</th><td id="checkinTime"></td>
+
+  <script>
+    let attendees = JSON.parse(localStorage.getItem("attendees")) || [];
+
+    function addAttendee() {
+      const name = document.getElementById("name").value.trim();
+      const number = document.getElementById("number").value.trim();
+
+      if (!name || !number) return alert("Enter both fields!");
+      if (attendees.some(a => a.number === number)) return alert("Duplicate student number!");
+
+      attendees.push({ name, number, present: false });
+      saveData();
+      renderTable();
+      attendees.push({
+  name: name,
+  number: number,
+  status: "Not Checked In",
+  checkInTime: ""   // ✅ initialize empty
+});
+
+    }
+
+    function resetAll() {
+      if (confirm("Are you sure you want to reset all records?")) {
+        attendees = [];
+        saveData();
+        renderTable();
+      }
+    }
+
+    function markAttendance(number) {
+      const student = attendees.find(a => a.number === number);
+      if (student) student.present = !student.present;
+      saveData();
+      renderTable();
+    }
+
+    function searchAttendees() {
+      const query = document.getElementById("search").value.toLowerCase();
+      renderTable(query);
+    }
+
+    function renderTable(filter="") {
+      const table = document.getElementById("attendeeTable");
+      // set table header
+      table.innerHTML = `
+        <tr>
+          <th>Name</th>
+          <th>Number</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>`;
+      attendees
+        .filter(a => a.name.toLowerCase().includes(filter) || a.number.includes(filter))
+        .forEach(a => {
+          table.innerHTML += `
+            <tr>
+              <td>${a.name}</td>
+              <td>${a.number}</td>
+              <td>${a.present ? "Present" : "Not Checked In"}</td>
+              <td><button onclick="markAttendance('${a.number}')">Toggle</button></td>
+            </tr>`;
+        });
+
+        // Edit attendee details
+function editAttendee(number) {
+  const student = attendees.find(a => a.number === number);
+  if (student) {
+    const newName = prompt(`Editing ${student.name}. Enter new name:`, student.name);
+    const newNumber = prompt(`Editing ${student.number}. Enter new student number:`, student.number);
+
+    // Validate input
+    if (newName && newNumber) {
+      // Prevent duplicate student numbers
+      if (attendees.some(a => a.number === newNumber && a !== student)) {
+        alert("That student number already exists!");
+        return;
+      }
+      student.name = newName.trim();
+      student.number = newNumber.trim();
+      saveData();
+      renderTable();
+    }
+  }
+}
+
+// Remove attendee
+function removeAttendee(number) {
+  const student = attendees.find(a => a.number === number);
+  if (student && confirm(`Remove ${student.name} (${student.number}) from the register?`)) {
+    attendees = attendees.filter(a => a.number !== number);
+    saveData();
+    renderTable();
+  }
+}
+
+// Reset all records
+function resetAll() {
+  if (confirm("⚠️ This will clear ALL attendees. Are you sure?")) {
+    attendees = [];
+    saveData();
+    renderTable();
+  }
+}
+
+
+      updateDashboard();
+    }
+
+    function updateDashboard() {
+      const total = attendees.length;
+      const present = attendees.filter(a => a.present).length;
+      const absent = total - present;
+      const percent = total ? ((present / total) * 100).toFixed(1) : 0;
+
+      document.getElementById("dashboard").innerText =
+        `Registered: ${total} | Present: ${present} | Absent: ${absent} | Attendance: ${percent}%`;
+    }
+
+    function saveData() {
+      localStorage.setItem("attendees", JSON.stringify(attendees));
+    }
+
+    function toggleTheme() {
+  document.body.classList.toggle("dark-mode");
+}
+
+// This is to load saved theme on startup
+window.onload = function() {
+  const savedTheme = localStorage.getItem("theme");
+  if (savedTheme === "dark") {
+    document.body.classList.add("dark-mode");
+  }
+};
+
+// This is to toggle theme and save choice
+function toggleTheme() {
+  document.body.classList.toggle("dark-mode");
+  if (document.body.classList.contains("dark-mode")) {
+    localStorage.setItem("theme", "dark");
+  } else {
+    localStorage.setItem("theme", "light");
+  }
+}
+
+function toggleAttendance(index) {
+  let attendees = JSON.parse(localStorage.getItem("attendees")) || [];
+  let attendee = attendees[index];
+  if (!attendee) return;
+  attendee.present = !attendee.present;
+  if (attendee.present) {
+    attendee.checkInTime = new Date().toLocaleString();
+  } else {
+    attendee.checkInTime = "";
+  }
+  localStorage.setItem("attendees", JSON.stringify(attendees));
+  attendees = attendees; // ensure local var
+  renderTable();
+  if (attendee.status === "Present") {
+  attendee.status = "Not Checked In";
+  attendee.checkInTime = ""; // clear timestamp
+} else {
+  attendee.status = "Present";
+  attendee.checkInTime = new Date().toLocaleString(); // ✅ exact time
+}
+
+function displayAttendees() {
+  let attendees = JSON.parse(localStorage.getItem("attendees")) || [];
+  let tableBody = document.getElementById("attendeeTableBody");
+  tableBody.innerHTML = "";
+
+  attendees.forEach((attendee, index) => {
+    let row = document.createElement("tr");
+
+    row.innerHTML = `
+      <td>${attendee.name}</td>
+      <td>${attendee.number}</td>
+      <td>${attendee.status}</td>
+      <td>${attendee.checkInTime || "-"}</td>
+      <td>
+        <button onclick="toggleAttendance(${index})">Toggle</button>
+        <button onclick="editAttendee(${index})">Edit</button>
+        <button onclick="removeAttendee(${index})">Remove</button>
+      </td>
+    `;
+
+    tableBody.appendChild(row);
+  });
+
+  updateDashboard(); // keeps stats updated
+}
+
+
+function formatDateTime(date) {
+  return new Date(date).toLocaleString('en-GB', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit'
+  });
+}
+
+}
+
+function exportCSV() {
+  let attendees = JSON.parse(localStorage.getItem("attendees")) || [];
+  let csvContent = "data:text/csv;charset=utf-8,";
+  csvContent += "Name,Number,Status,Check-In Time\n";
+
+  attendees.forEach(att => {
+    csvContent += `${att.name},${att.number},${att.status},${formatDateTime(att.checkInTime) || ""}\n`;
+  });
+
+  const encodedUri = encodeURI(csvContent);
+  const link = document.createElement("a");
+  link.setAttribute("href", encodedUri);
+  link.setAttribute("download", "attendance.csv");
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+}
+
+
+    // Load on startup
+    renderTable();
+  </script>
+</body>
+</html>
