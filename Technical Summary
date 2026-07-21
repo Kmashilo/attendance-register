@@ -1,0 +1,3 @@
+# Technical Summary
+
+This browser‑based tool allows organisers to manage attendance without paper registers. Users can add attendees, prevent duplicates, record attendance, and view a searchable list. The interface displays statistics (total registered, present, not checked in, percentage) in a dashboard. Data is stored in localStorage to persist after refresh. Attendees can be edited, removed, or reset. Enhancements include responsive mobile layout, dark/light theme toggle with persistence, check‑in timestamps, and CSV export for reporting. The solution is implemented entirely in a single index.html file using HTML, CSS, and vanilla JavaScript. No backend or frameworks are required — the file opens directly in a browser and works end‑to‑end.
